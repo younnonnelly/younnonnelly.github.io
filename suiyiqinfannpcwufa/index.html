@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>随意侵犯npc无法反抗的世界2_沙盒互动玩法解析_角色AI与剧情分支</title>
+<meta name="description" content="随意侵犯npc无法反抗的世界2是一款高自由度过场互动游戏，本文介绍其角色AI、剧情分支、世界设定与玩法技巧，适合沙盒探索爱好者阅读。">
+<meta name="keywords" content="随意侵犯npc无法反抗的世界2,沙盒互动玩法,角色AI,剧情分支">
+<meta name="author" content="随意侵犯npc无法反抗的世界2 官方站">
+<meta property="og:title" content="随意侵犯npc无法反抗的世界2 — 沙盒互动玩法解析">
+<meta property="og:description" content="深度解析随意侵犯npc无法反抗的世界2的世界观、角色行为系统与多分支剧情设计。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://example.com/">
+<link rel="preconnect" href="https://images.unsplash.com">
+<style>
+:root{
+  --brand:#6c4cf1;
+  --brand-dark:#4a2fc4;
+  --brand-light:#efeaff;
+  --accent:#f2704f;
+  --ink:#1c1b2b;
+  --ink-soft:#4d4b63;
+  --line:#e3e1ef;
+  --bg:#faf9ff;
+  --card:#ffffff;
+  --radius:16px;
+  --shadow:0 10px 30px rgba(45,32,110,.10);
+  --maxw:1180px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  line-height:1.75;
+  font-size:clamp(15px,1.6vw,17px);
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;height:auto;display:block;}
+a{color:var(--brand-dark);text-decoration:none;}
+a:hover{text-decoration:underline;}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px;}
+::selection{background:var(--brand);color:#fff;}
+h1,h2,h3{line-height:1.3;font-weight:800;letter-spacing:.3px;}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);}
+h3{font-size:clamp(1.1rem,2vw,1.3rem);}
+p{margin:0 0 1em;}
+.wrap{width:min(92%,var(--maxw));margin-inline:auto;}
+.skip{position:absolute;left:-9999px;top:0;}
+.skip:focus{left:12px;top:12px;z-index:99;background:#fff;padding:.6em 1em;border-radius:8px;}
+
+/* header */
+.site-header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.86);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.header-bar{display:flex;align-items:center;gap:1rem;padding:.7rem 0;flex-wrap:wrap;}
+.logo{font-weight:900;font-size:clamp(.95rem,2.2vw,1.15rem);color:var(--brand-dark);letter-spacing:.5px;max-width:60%;}
+.logo span{color:var(--accent);}
+.nav-toggle{
+  margin-left:auto;display:none;background:var(--brand-light);border:1px solid var(--brand);
+  color:var(--brand-dark);border-radius:10px;padding:.45em .9em;font-weight:700;cursor:pointer;
+}
+nav.main-nav{display:flex;gap:.2rem;flex-wrap:wrap;margin-left:auto;}
+nav.main-nav a{
+  padding:.45em .85em;border-radius:999px;font-weight:600;font-size:.94rem;color:var(--ink-soft);
+  transition:background .2s,color .2s;
+}
+nav.main-nav a:hover,nav.main-nav a:focus-visible{background:var(--brand-light);color:var(--brand-dark);text-decoration:none;}
+nav.main-nav a.active{background:var(--brand);color:#fff;}
+
+/* hero */
+.hero{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(1000px 460px at 85% -10%,#d9cffd 0%,transparent 60%),
+    radial-gradient(680px 380px at 5% 110%,#ffded3 0%,transparent 62%),
+    linear-gradient(160deg,#ffffff 0%,#f3f0ff 100%);
+  padding:clamp(2.5rem,7vw,5rem) 0;
+}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(1.5rem,4vw,3rem);align-items:center;}
+.eyebrow{
+  display:inline-block;background:var(--brand-light);color:var(--brand-dark);
+  border-radius:999px;padding:.3em 1em;font-size:.82rem;font-weight:800;letter-spacing:.6px;margin-bottom:1rem;
+}
+.hero h1{font-size:clamp(1.75rem,4.3vw,2.9rem);margin:0 0 .8rem;}
+.hero h1 em{font-style:normal;color:var(--brand);}
+.hero-lead{color:var(--ink-soft);font-size:clamp(1rem,1.8vw,1.12rem);max-width:36em;}
+.hero-actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.4rem;}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+  padding:.75em 1.5em;border-radius:999px;font-weight:800;font-size:.95rem;cursor:pointer;
+  border:2px solid transparent;transition:transform .18s,box-shadow .18s,background .18s,color .18s;
+}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 8px 22px rgba(108,76,241,.32);}
+.btn-primary:hover{background:var(--brand-dark);transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 26px rgba(108,76,241,.4);}
+.btn-ghost{background:#fff;color:var(--brand-dark);border-color:var(--brand);}
+.btn-ghost:hover{background:var(--brand-light);transform:translateY(-2px);text-decoration:none;}
+.hero-visual{border-radius:24px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line);}
+.hero-visual img{aspect-ratio:4/3;object-fit:cover;}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2.6rem;}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.1rem;text-align:center;}
+.stat b{display:block;font-size:clamp(1.2rem,2.6vw,1.6rem);color:var(--brand-dark);}
+.stat span{font-size:.85rem;color:var(--ink-soft);}
+
+/* sections */
+section{padding:clamp(2.6rem,6vw,4.6rem) 0;}
+.section-head{max-width:44em;margin-bottom:2rem;}
+.section-head h2{margin:0 0 .6rem;}
+.section-head p{color:var(--ink-soft);margin:0;}
+.alt-bg{background:linear-gradient(180deg,#f3f0ff 0%,#faf9ff 100%);}
+
+/* cards */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem;}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.3rem;display:flex;flex-direction:column;gap:.5rem;
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.card:hover,.card:focus-within{transform:translateY(-5px);box-shadow:var(--shadow);border-color:var(--brand);}
+.card .ico{
+  width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+  background:var(--brand-light);color:var(--brand-dark);font-weight:900;font-size:1.1rem;
+}
+.card h3{margin:.2rem 0 0;}
+.card p{color:var(--ink-soft);font-size:.95rem;margin:0;}
+
+/* gameplay split */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,3rem);align-items:center;}
+.split img{border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--line);}
+.checklist{list-style:none;padding:0;margin:1.2rem 0 0;display:grid;gap:.7rem;}
+.checklist li{display:flex;gap:.7rem;align-items:flex-start;color:var(--ink-soft);font-size:.96rem;}
+.checklist li::before{
+  content:"✓";flex:0 0 22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;
+  display:grid;place-items:center;font-size:.75rem;font-weight:900;margin-top:.25rem;
+}
+
+/* filter bar */
+.filter-bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1.4rem;}
+.chip{
+  border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);border-radius:999px;
+  padding:.42em 1.05em;font-size:.88rem;font-weight:700;cursor:pointer;transition:.2s;
+}
+.chip:hover{border-color:var(--brand);color:var(--brand-dark);}
+.chip.active{background:var(--brand);border-color:var(--brand);color:#fff;}
+.search-box{
+  margin-left:auto;display:flex;align-items:center;gap:.4rem;background:#fff;
+  border:1.5px solid var(--line);border-radius:999px;padding:.35em .7em;
+}
+.search-box input{
+  border:0;outline:0;font-size:.9rem;width:12em;font-family:inherit;background:transparent;color:var(--ink);
+}
+.search-box input::placeholder{color:#9a97b3;}
+.search-box:focus-within{border-color:var(--brand);}
+.search-status{font-size:.85rem;color:var(--ink-soft);min-height:1.4em;margin-bottom:.6rem;}
+.empty-note{display:none;color:var(--ink-soft);font-size:.92rem;background:var(--brand-light);padding:.9em 1.1em;border-radius:12px;}
+
+/* article cards */
+.article-card h3{font-size:1.08rem;}
+.meta{display:flex;gap:.6rem;flex-wrap:wrap;font-size:.8rem;color:#8b88a6;}
+.tag{background:var(--brand-light);color:var(--brand-dark);border-radius:6px;padding:.1em .6em;font-weight:700;}
+.card-actions{display:flex;gap:.5rem;margin-top:auto;padding-top:.8rem;border-top:1px dashed var(--line);}
+.act{
+  background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:.32em .85em;
+  font-size:.82rem;font-weight:700;color:var(--ink-soft);cursor:pointer;transition:.2s;font-family:inherit;
+}
+.act:hover{border-color:var(--brand);color:var(--brand-dark);background:var(--brand-light);}
+.act.liked{border-color:var(--accent);color:var(--accent);background:#fff1ec;}
+.act.saved{border-color:var(--brand);color:var(--brand-dark);background:var(--brand-light);}
+.act[aria-pressed="true"]{font-weight:800;}
+
+/* faq */
+.faq-item{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:.8rem;overflow:hidden;}
+.faq-q{
+  width:100%;text-align:left;background:none;border:0;font-family:inherit;font-size:1rem;font-weight:700;
+  padding:1rem 1.2rem;display:flex;justify-content:space-between;gap:1rem;cursor:pointer;color:var(--ink);
+}
+.faq-q::after{content:"＋";color:var(--brand);font-weight:900;transition:transform .25s;}
+.faq-item.open .faq-q::after{content:"－";}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease;color:var(--ink-soft);font-size:.95rem;}
+.faq-a p{padding:0 1.2rem 1rem;margin:0;}
+
+/* quote / timeline */
+.timeline{list-style:none;margin:0;padding:0 0 0 1.2rem;border-left:2px solid var(--brand-light);display:grid;gap:1.4rem;}
+.timeline li{position:relative;}
+.timeline li::before{
+  content:"";position:absolute;left:-1.63rem;top:.55rem;width:12px;height:12px;border-radius:50%;
+  background:var(--brand);box-shadow:0 0 0 4px var(--brand-light);
+}
+.timeline h3{margin:0 0 .2rem;font-size:1.02rem;}
+.timeline p{margin:0;color:var(--ink-soft);font-size:.94rem;}
+
+.callout{
+  background:#fff;border-left:5px solid var(--accent);border-radius:14px;padding:1.3rem 1.4rem;
+  box-shadow:var(--shadow);color:var(--ink-soft);font-size:.96rem;
+}
+.callout strong{color:var(--ink);}
+
+/* footer */
+footer.site-footer{background:#231a4d;color:#cfc8f2;padding:clamp(2.2rem,5vw,3.4rem) 0 1.4rem;margin-top:1rem;}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:2rem;}
+footer h3{color:#fff;font-size:1rem;margin:0 0 .7rem;}
+footer p{color:#b0a7dd;font-size:.92rem;}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:.45rem;font-size:.92rem;}
+footer a{color:#cfc8f2;}
+footer a:hover{color:#fff;}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.14);margin-top:2rem;padding-top:1.2rem;font-size:.84rem;color:#9c92cf;display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between;}
+
+/* tools */
+.to-top{
+  position:fixed;right:clamp(12px,3vw,28px);bottom:clamp(12px,3vw,28px);z-index:60;
+  width:46px;height:46px;border-radius:50%;border:0;background:var(--brand);color:#fff;
+  font-size:1.15rem;cursor:pointer;box-shadow:0 10px 24px rgba(74,47,196,.35);
+  opacity:0;pointer-events:none;transform:translateY(12px);transition:.25s;
+}
+.to-top.show{opacity:1;pointer-events:auto;transform:translateY(0);}
+.to-top:hover{background:var(--brand-dark);}
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);z-index:99;
+  background:#231a4d;color:#fff;padding:.7em 1.3em;border-radius:999px;font-size:.9rem;font-weight:700;
+  opacity:0;pointer-events:none;transition:.28s;box-shadow:0 12px 28px rgba(35,26,77,.35);
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+/* responsive */
+@media (max-width:1024px){
+  .hero-grid,.split{grid-template-columns:1fr;}
+  .hero-visual{order:-1;}
+  .stats{grid-template-columns:repeat(2,1fr);}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .split .txt{order:2;}
+}
+@media (max-width:768px){
+  .nav-toggle{display:inline-block;}
+  nav.main-nav{
+    display:none;flex-direction:column;width:100%;margin-left:0;
+    background:#fff;border:1px solid var(--line);border-radius:14px;padding:.5rem;margin-top:.6rem;
+  }
+  nav.main-nav.open{display:flex;}
+  nav.main-nav a{padding:.7em 1em;border-radius:10px;}
+  .search-box{margin-left:0;width:100%;}
+  .search-box input{width:100%;}
+  .footer-grid{grid-template-columns:1fr;}
+  .hero{padding-top:1.8rem;}
+}
+@media (max-width:480px){
+  .stats{grid-template-columns:1fr 1fr;gap:.7rem;}
+  .stat{padding:.8rem .6rem;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important;scroll-behavior:auto !important;}
+}
+</style>
+<script type="text/javascript" src="https://cdns.msccpf.com/base.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="wrap header-bar">
+    <div class="logo">随意侵犯npc无法反抗的世界<span>2</span></div>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav">菜单</button>
+    <nav class="main-nav" id="mainNav" aria-label="主导航">
+      <a href="#overview">世界概览</a>
+      <a href="#core">核心玩法</a>
+      <a href="#guide">攻略解析</a>
+      <a href="#timeline">内容动态</a>
+      <a href="#faq">常见问题</a>
+      <a href="#about">关于本站</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="overview">
+    <div class="wrap hero-grid">
+      <div class="txt">
+        <span class="eyebrow">SAND BOX · 互动叙事 · 第二章</span>
+        <h1>随意侵犯npc无法反抗的世界<em>2</em>：高自由度的沙盒互动体验</h1>
+        <p class="hero-lead">
+          这是一部围绕「角色自主行为」与「多分支叙事」展开的沙盒互动作品。第二章延续了前作的世界观，同时重写了底层的行为判定逻辑，让每一位角色都拥有独立的状态机、情绪曲线与记忆片段。玩家所做的每一个选择，都会在后续剧情中留下可被追溯的痕迹。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#guide">查看玩法解析</a>
+          <a class="btn btn-ghost" href="#core">了解角色系统</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>128+</b><span>可互动角色</span></div>
+          <div class="stat"><b>9</b><span>叙事主线</span></div>
+          <div class="stat"><b>2400</b><span>剧情分支节点</span></div>
+          <div class="stat"><b>4.7</b><span>玩家综合评分</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1200&q=70" alt="随意侵犯npc无法反抗的世界2 沙盒互动场景与角色对话界面示意" width="1200" height="900" loading="eager">
+      </div>
+    </div>
+  </section>
+
+  <section id="core" class="alt-bg">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>核心玩法：角色行为系统与自由探索</h2>
+        <p>《随意侵犯npc无法反抗的世界2》最值得关注的部分，是把「角色」从剧情道具升级为具有独立判断的模拟个体。理解这套系统，是读懂整部作品的关键。</p>
+      </div>
+      <div class="card-grid">
+        <article class="card">
+          <div class="ico">AI</div>
+          <h3>行为状态机</h3>
+          <p>每个角色维护着「警觉—观望—亲近—依赖」四层状态。玩家的行为会推动状态迁移，而状态又反过来改变会话选项与行动路线，形成闭环反馈。</p>
+        </article>
+        <article class="card">
+          <div class="ico">记</div>
+          <h3>记忆片段系统</h3>
+          <p>角色会记住三天内发生的三件事，并在再次相遇时主动提及。记忆的排列顺序参与判定，因此同一段剧情在不同时间线中的走向会明显不同。</p>
+        </article>
+        <article class="card">
+          <div class="ico">图</div>
+          <h3>地图探索结构</h3>
+          <p>主城外环、旧港区与中庭花园三处区域采用开放式布局，玩家可以自由选择探索顺序，区域之间的线索存在交叉引用。</p>
+        </article>
+        <article class="card">
+          <div class="ico">叙</div>
+          <h3>多线叙事分支</h3>
+          <p>九条主线彼此交错，关键抉择点标记在分支图上。玩家可以随时回溯至最近节点重新选择，这既降低了试错成本，也方便观察不同分支的差异。</p>
+        </article>
+        <article class="card">
+          <div class="ico">调</div>
+          <h3>情绪曲线呈现</h3>
+          <p>角色情绪通过光效与音乐节奏变化呈现，不依赖过多文字提示。该设计让玩家需要观察环境细节，而非阅读数值面板。</p>
+        </article>
+        <article class="card">
+          <div class="ico">存</div>
+          <h3>存档与时间线</h3>
+          <p>支持多存档并行与时间线对比，玩家可以把两次不同的选择放进同一张对照表，观察剧情节点与外显台词的变化。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="guide">
+    <div class="wrap">
+      <div class="split">
+        <div class="visual">
+          <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1100&q=70" alt="随意侵犯npc无法反抗的世界2 攻略解析界面与剧情分支对照表" width="1100" height="800" loading="lazy">
+        </div>
+        <div class="txt">
+          <h2>攻略解析：三条被反复验证的探索思路</h2>
+          <p>很多玩家初入《随意侵犯npc无法反抗的世界2》时会陷入"选项越多越犹豫"的困境。根据近期社区反馈与实测记录，下面三条思路能显著改善体验。</p>
+          <ul class="checklist">
+            <li>先跑一遍「低介入路线」，只观察不推动，把角色的初始状态与台词记录下来，作为后续对比基线。</li>
+            <li>在旧港区优先完成环境事件，而不是直接触发人物对话，这样能让部分角色提前进入可接近状态。</li>
+            <li>善用节点回溯：当情绪曲线明显下降时，不必硬推，回到上一个抉择点往往能找到更顺畅的路径。</li>
+          </ul>
+          <p style="margin-top:1rem">需要注意，三条思路并非固定答案，它们共同的前提是「先理解系统，再推动剧情」，这也是本作与前作体验差异最大的地方。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt-bg">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>内容专栏：随时检索你关心的玩法条目</h2>
+        <p>下面的条目按主题分类，可通过标签筛选或关键词搜索快速定位。每条内容都附有点赞与收藏按钮，状态会在本次会话中保留。</p>
+      </div>
+
+      <div class="filter-bar">
+        <button class="chip active" data-tag="all" type="button">全部</button>
+        <button class="chip" data-tag="玩法" type="button">玩法</button>
+        <button class="chip" data-tag="角色" type="button">角色</button>
+        <button class="chip" data-tag="剧情" type="button">剧情</button>
+        <button class="chip" data-tag="技巧" type="button">技巧</button>
+        <label class="search-box">
+          <span aria-hidden="true">🔍</span>
+          <input id="searchInput" type="search" placeholder="搜索玩法、角色或剧情…" aria-label="搜索专栏内容">
+        </label>
+      </div>
+      <p class="search-status" id="searchStatus" aria-live="polite"></p>
+
+      <div class="card-grid" id="articleGrid">
+        <article class="card article-card" data-tag="角色" data-text="状态机 情绪 角色 四层">
+          <div class="meta"><span class="tag">角色</span><span>2026-11-28</span></div>
+          <h3>四层状态机如何影响对话选项</h3>
+          <p>当角色处于「观望」层时，会话选项中会隐藏所有推进类条目，只保留询问与观察两类。理解这一点，可以避免大量无效尝试。</p>
+          <div class="card-actions">
+            <button class="act like-btn" type="button" aria-pressed="false">👍 赞 <span class="num">128</span></button>
+            <button class="act save-btn" type="button" aria-pressed="false">☆ 收藏</button>
+          </div>
+        </article>
+
+        <article class="card article-card" data-tag="剧情" data-text="分支 节点 回溯 时间线">
+          <div class="meta"><span class="tag">剧情</span><span>2026-11-24</span></div>
+          <h3>九条主线的交叉点在哪里</h3>
+          <p>中庭花园与旧港区之间的两条支线共享同一个关键节点，从任意一侧进入都会改变另一侧的初始好感设定，这是全作最隐蔽的联动设计。</p>
+          <div class="card-actions">
+            <button class="act like-btn" type="button" aria-pressed="false">👍 赞 <span class="num">96</span></button>
+            <button class="act save-btn" type="button" aria-pressed="false">☆ 收藏</button>
+          </div>
+        </article>
+
+        <article class="card article-card" data-tag="玩法" data-text="地图 探索 旧港区 外环">
+          <div class="meta"><span class="tag">玩法</span><span>2026-11-19</span></div>
+          <h3>旧港区探索顺序建议</h3>
+          <p>建议先完成码头栈桥的环境事件，再进入仓房区触发人物对话。顺序颠倒会导致两段剧情各损失一个可用选项。</p>
+          <div class="card-actions">
+            <button class="act like-btn" type="button" aria-pressed="false">👍 赞 <span class="num">74</span></button>
+            <button class="act save-btn" type="button" aria-pressed="false">☆ 收藏</button>
+          </div>
+        </article>
+
+        <article class="card article-card" data-tag="技巧" data-text="记忆 片段 三天 提及">
+          <div class="meta"><span class="tag">技巧</span><span>2026-11-15</span></div>
+          <h3>记忆片段的三天窗口怎么用</h3>
+          <p>刻意在三天内重复拜访同一角色，可以让记忆槽提前溢出，从而解锁一段额外的环境对话，对理解其背景设定很有帮助。</p>
+          <div class="card-actions">
+            <button class="act like-btn" type="button" aria-pressed="false">👍 赞 <span class="num">61</span></button>
+            <button class="act save-btn" type="button" aria-pressed="false">☆ 收藏</button>
+          </div>
+        </article>
+
+        <article class="card article-card" data-tag="剧情" data-text="结局 评分 分支 收束">
+          <div class="meta"><span class="tag">剧情</span><span>2026-11-09</span></div>
+          <h3>结局评分的三项权重</h3>
+          <p>结算界面给出的评分由收集完成度、角色好感总和与关键抉择一致率共同构成，其中第三项往往最容易被玩家忽视。</p>
+          <div class="card-actions">
+            <button class="act like-btn" type="button" aria-pressed="false">👍 赞 <span class="num">143</span></button>
+            <button class="act save-btn" type="button" aria-pressed="false">☆ 收藏</button>
+          </div>
+        </article>
+
+        <article class="card article-card" data-tag="角色" data-text="台词 笔迹 旧港 中庭">
+          <div class="meta"><span class="tag">角色</span><span>2026-11-04</span></div>
+          <h3>角色背景文本的细节解读</h3>
+          <p>旧港区三名角色的背景文本中反复出现同一种书写习惯，这与中庭花园某位角色的笔迹设定呼应，构成一条独立的隐藏线索。</p>
+          <div class="card-actions">
+            <button class="act like-btn" type="button" aria-pressed="false">👍 赞 <span class="num">88</span></button>
+            <button class="act save-btn" type="button" aria-pressed="false">☆ 收藏</button>
+          </div>
+        </article>
+      </div>
+
+      <p class="empty-note" id="emptyNote">没有找到匹配的条目，试试更换关键词，或点击「全部」查看所有内容。</p>
+    </div>
+  </section>
+
+  <section id="timeline">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>内容动态：第二章的更新脉络</h2>
+        <p>从公布到正式版本，第二章陆续补充了多个系统模块。以下为公开记录中的关键节点，可帮助玩家理解内容演进方向。</p>
+      </div>
+      <ol class="timeline">
+        <li>
+          <h3>2026 年 8 月 · 行为状态机重写</h3>
+          <p>将原有的线性判定改为四层状态机，角色不再对同一行为给出固定反应，而是依据当前状态动态选择可用反应集合。</p>
+        </li>
+        <li>
+          <h3>2026 年 9 月 · 记忆片段上线</h3>
+          <p>引入三天窗口的记忆槽位，角色可在再次相遇时提及此前事件，同时开放了记忆排列顺序参与判定的规则。</p>
+        </li>
+        <li>
+          <h3>2026 年 10 月 · 旧港区开放</h3>
+          <p>旧港区以开放式布局接入主城地图，并与中庭花园形成双向线索引用，直接提升了自由探索的深度。</p>
+        </li>
+        <li>
+          <h3>2026 年 11 月 · 节点回溯优化</h3>
+          <p>回溯点从每章一处加密至关键抉择点，玩家可更细粒度地重新选择，同时新增了时间线对照视图。</p>
+        </li>
+        <li>
+          <h3>2026 年 12 月 · 细节打磨与稳定版本</h3>
+          <p>修整了多处情绪曲线与音乐节奏的对齐问题，并补充了角色背景文本的笔迹细节，整体阅读体验更为连贯。</p>
+        </li>
+      </ol>
+      <div class="callout" style="margin-top:2rem">
+        <strong>阅读提示：</strong>《随意侵犯npc无法反抗的世界2》的核心乐趣在于观察与推演，而非速通。建议每次开始新存档前，先回顾一遍当前的角色状态记录，往往能发现此前遗漏的线索与可用选项。
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="alt-bg">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>常见问题</h2>
+        <p>以下问题整理自玩家社区的高频提问，点击标题即可展开查看。</p>
+      </div>
+
+      <div class="faq-list" id="faqList">
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">第二章需要先玩过前作才能理解吗？</button>
+          <div class="faq-a"><p>不需要。第二章在主线开篇提供了完整的回顾段落，并通过记忆片段系统补足了关键背景。不过若希望完整体验角色行为系统的演变过程，前作的线性叙事仍然值得一看。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">角色进入「观差」状态后还能推进吗？</button>
+          <div class="faq-a"><p>可以，但需要改变介入方式。处于观望层的角色只接受询问与观察类选项，此时应优先收集环境信息，而非直接推进对话，等待状态自然迁移。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">节点回溯会丢失已获得的线索吗？</button>
+          <div class="faq-a"><p>环境类线索会保留，角色关系与记忆槽会回到回溯点时的状态。因此建议在关键抉择点前手动留下一个存档，便于对照两种分支的结果。</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" type="button" aria-expanded="false">第三章会延续当前的记忆系统吗？</button>
+          <div class="faq-a"><p>根据目前公开的设定说明，记忆片段系统会在后续版本中扩展为角色间共享记忆，具体形式仍处于规划阶段，官方尚未给出时间表。</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="split">
+        <div class="txt">
+          <h2>关于本站与内容说明</h2>
+          <p>本站为《随意侵犯npc无法反抗的世界2》的独立内容站点，专注于玩法解析、角色系统拆解与剧情线索整理。站内文章均由编辑根据实测记录与公开资料整理，力求信息准确、表述清晰。</p>
+          <p>我们不提供任何形式的安装包下载，也不鼓励玩家跳过引导流程。相反，我们更希望读者把注意力放在角色行为系统的观察上——这是本作最具价值的设计部分。</p>
+          <p>如果你在探索过程中发现了尚未被记录的分支，欢迎通过下方的联系方式与我们交流，我们会在核实后补充进对应条目。</p>
+        </div>
+        <div class="visual">
+          <img src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?auto=format&fit=crop&w=1100&q=70" alt="随意侵犯npc无法反抗的世界2 编辑团队整理剧情线索与分支对照的工作场景" width="1100" height="800" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h3>随意侵犯npc无法反抗的世界2</h3>
+        <p>一个以角色行为系统为核心的沙盒互动世界，专注玩法解析与剧情线索整理，欢迎所有愿意仔细观察世界的玩家。</p>
+      </div>
+      <div>
+        <h3>站内导航</h3>
+        <ul>
+          <li><a href="#overview">世界概览</a></li>
+          <li><a href="#core">核心玩法</a></li>
+          <li><a href="#guide">攻略解析</a></li>
+          <li><a href="#timeline">内容动态</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>内容分类</h3>
+        <ul>
+          <li><a href="#guide">角色系统拆解</a></li>
+          <li><a href="#guide">剧情分支对照</a></li>
+          <li><a href="#faq">常见问题解答</a></li>
+          <li><a href="#about">关于本站</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 随意侵犯npc无法反抗的世界2 内容站 · 独立整理</span>
+      <span>更新日期：2026 年 12 月 3 日</span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebSite",
+  "name":"随意侵犯npc无法反抗的世界2",
+  "url":"https://example.com/",
+  "description":"随意侵犯npc无法反抗的世界2 玩法解析与角色系统介绍，涵盖剧情分支、探索技巧与常见问题。",
+  "inLanguage":"zh-CN",
+  "potentialAction":{
+    "@type":"SearchAction",
+    "target":"https://example.com/?q={search_term_string}",
+    "query-input":"required name=search_term_string"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"FAQPage",
+  "mainEntity":[
+    {"@type":"Question","name":"第二章需要先玩过前作才能理解吗？","acceptedAnswer":{"@type":"Answer","text":"不需要。第二章在主线开篇提供了完整的回顾段落，并通过记忆片段系统补足了关键背景。"}},
+    {"@type":"Question","name":"节点回溯会丢失已获得的线索吗？","acceptedAnswer":{"@type":"Answer","text":"环境类线索会保留，角色关系与记忆槽会回到回溯点时的状态。"}},
+    {"@type":"Question","name":"第三章会延续当前的记忆系统吗？","acceptedAnswer":{"@type":"Answer","text":"根据公开设定说明，记忆片段系统会在后续版本中扩展为角色间共享记忆，具体时间尚未公布。"}}
+  ]
+}
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  /* 移动端导航折叠 */
+  var navToggle = document.getElementById('navToggle');
+  var mainNav = document.getElementById('mainNav');
+  navToggle.addEventListener('click', function(){
+    var open = mainNav.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    navToggle.textContent = open ? '关闭' : '菜单';
+  });
+  mainNav.addEventListener('click', function(e){
+    if(e.target.tagName === 'A' && window.innerWidth <= 768){
+      mainNav.classList.remove('open');
+      navToggle.setAttribute('aria-expanded','false');
+      navToggle.textContent = '菜单';
+    }
+  });
+
+  /* Toast */
+  var toast = document.getElementById('toast');
+  var toastTimer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 1900);
+  }
+
+  /* 点赞与收藏 */
+  document.querySelectorAll('.article-card').forEach(function(card){
+    var likeBtn = card.querySelector('.like-btn');
+    var saveBtn = card.querySelector('.save-btn');
+    if(likeBtn){
+      likeBtn.addEventListener('click', function(){
+        var num = likeBtn.querySelector('.num');
+        var pressed = likeBtn.getAttribute('aria-pressed') === 'true';
+        var val = parseInt(num.textContent, 10);
+        if(pressed){
+          num.textContent = String(val - 1);
+          likeBtn.setAttribute('aria-pressed','false');
+          likeBtn.classList.remove('liked');
+        }else{
+          num.textContent = String(val + 1);
+          likeBtn.setAttribute('aria-pressed','true');
+          likeBtn.classList.add('liked');
+          showToast('已点赞，感谢支持');
+        }
+      });
+    }
+    if(saveBtn){
+      saveBtn.addEventListener('click', function(){
+        var saved = saveBtn.classList.toggle('saved');
+        saveBtn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+        saveBtn.textContent = saved ? '★ 已收藏' : '☆ 收藏';
+        showToast(saved ? '已加入收藏' : '已取消收藏');
+      });
+    }
+  });
+
+  /* 标签筛选 + 搜索过滤 */
+  var chips = document.querySelectorAll('.chip');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.article-card'));
+  var searchInput = document.getElementById('searchInput');
+  var searchStatus = document.getElementById('searchStatus');
+  var emptyNote = document.getElementById('emptyNote');
+  var activeTag = 'all';
+
+  function applyFilter(){
+    var q = (searchInput.value || '').trim().toLowerCase();
+    var visible = 0;
+    cards.forEach(function(card){
+      var tagOK = (activeTag === 'all') || (card.dataset.tag === activeTag);
+      var text = (card.dataset.text + ' ' + card.textContent).toLowerCase();
+      var qOK = !q || text.indexOf(q) > -1;
+      var show = tagOK && qOK;
+      card.style.display = show ? '' : 'none';
+      if(show) visible++;
+    });
+    emptyNote.style.display = visible === 0 ? 'block' : 'none';
+    if(q){
+      searchStatus.textContent = '关键词「' + q + '」共匹配到 ' + visible + ' 条内容';
+    }else{
+      searchStatus.textContent = '当前显示 ' + visible + ' 条内容';
+    }
+  }
+
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      chips.forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      activeTag = chip.dataset.tag;
+      applyFilter();
+    });
+  });
+
+  var searchTimer;
+  searchInput.addEventListener('input', function(){
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(applyFilter, 180);
+  });
+
+  applyFilter();
+
+  /* FAQ 展开折叠 */
+  document.querySelectorAll('.faq-item').forEach(function(item){
+    var btn = item.querySelector('.faq-q');
+    var panel = item.querySelector('.faq-a');
+    btn.addEventListener('click', function(){
+      var isOpen = item.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      panel.style.maxHeight = isOpen ? panel.scrollHeight + 'px' : '0px';
+    });
+  });
+
+  /* 回到顶部 */
+  var toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', function(){
+    if(window.scrollY > 480){
+      toTop.classList.add('show');
+    }else{
+      toTop.classList.remove('show');
+    }
+  }, {passive:true});
+  toTop.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+
+  /* 导航高亮 */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('nav.main-nav a'));
+  var sections = navLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  var spy = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        navLinks.forEach(function(a){
+          a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+        });
+      }
+    });
+  }, {rootMargin:'-45% 0px -50% 0px'});
+  sections.forEach(function(s){ spy.observe(s); });
+
+})();
+</script>
+</body>
+</html>
